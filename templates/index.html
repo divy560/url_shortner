@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Shortener</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      padding: 32px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 480px;
+      margin: 16px;
+    }
+    h1 { margin-top: 0; font-size: 24px; }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      border: 1px solid #ccd2d9;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 12px;
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      color: #fff;
+      background: #1f4e78;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background: #163a59; }
+    #result { margin-top: 20px; word-break: break-all; }
+    .ok { color: #1a7f37; }
+    .err { color: #c62828; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>URL Shortener</h1>
+    <input id="url" type="text" placeholder="Paste your long URL here">
+    <button id="btn">Shorten</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const btn = document.getElementById("btn");
+    const input = document.getElementById("url");
+    const result = document.getElementById("result");
+
+    async function shorten() {
+      result.textContent = "";
+      const response = await fetch("/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: input.value })
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        result.innerHTML = '<span class="err"></span>';
+        result.firstChild.textContent = data.error;
+        return;
+      }
+      result.innerHTML = '<span class="ok">Short URL: </span><a target="_blank"></a>';
+      const link = result.querySelector("a");
+      link.href = data.short_url;
+      link.textContent = data.short_url;
+    }
+
+    btn.addEventListener("click", shorten);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") shorten(); });
+  </script>
+</body>
+</html>
